@@ -1,0 +1,1098 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taskify | My To-Do App</title>
+
+<style>
+:root {
+    --bg: #f6f3ff;
+    --surface: #ffffff;
+    --surface2: #f4f0ff;
+    --text: #292442;
+    --muted: #88829e;
+    --primary: #8065e9;
+    --primary-dark: #694bd4;
+    --border: #eee9fa;
+    --shadow: 0 12px 40px rgba(85, 64, 150, .10);
+    --green: #269d78;
+    --red: #e66c79;
+}
+
+body.dark {
+    --bg: #171525;
+    --surface: #242137;
+    --surface2: #302b47;
+    --text: #f4f0ff;
+    --muted: #aaa2c2;
+    --primary: #a48bff;
+    --primary-dark: #8a70ec;
+    --border: #39334f;
+    --shadow: 0 12px 40px rgba(0,0,0,.25);
+    --green: #65c9a7;
+    --red: #ff8491;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 10% 10%, #e8ddff 0, transparent 30%),
+        radial-gradient(circle at 90% 90%, #e6e0ff 0, transparent 30%),
+        var(--bg);
+    color: var(--text);
+    transition: .3s;
+    padding: 30px 15px;
+}
+
+body.dark {
+    background:
+        radial-gradient(circle at 10% 10%, #30254c 0, transparent 30%),
+        radial-gradient(circle at 90% 90%, #272342 0, transparent 30%),
+        var(--bg);
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    transition: .2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    opacity: .9;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* AUTH PAGES */
+
+.auth-wrapper {
+    width: 100%;
+    max-width: 430px;
+    margin: 5vh auto;
+}
+
+.auth-card {
+    background: var(--surface);
+    padding: 38px;
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+}
+
+.logo {
+    text-align: center;
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 25px;
+    letter-spacing: -1px;
+}
+
+.logo span {
+    color: var(--text);
+}
+
+.logo-icon {
+    font-size: 35px;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.auth-card h1 {
+    font-size: 27px;
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.subtitle {
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 14px;
+}
+
+.auth-card input {
+    width: 100%;
+    padding: 15px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    border-radius: 12px;
+    outline: none;
+    font-size: 14px;
+}
+
+.auth-card input:focus,
+.task-input input:focus {
+    border-color: var(--primary);
+}
+
+.primary-btn {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    padding: 14px;
+    border-radius: 12px;
+    width: 100%;
+    font-size: 15px;
+    box-shadow: 0 5px 15px rgba(128,101,233,.2);
+}
+
+.switch {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.switch span {
+    color: var(--primary);
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.auth-theme {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 15px;
+}
+
+/* DASHBOARD */
+
+.dashboard {
+    max-width: 1100px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 22px;
+}
+
+.sidebar,
+.main-content {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+}
+
+.sidebar {
+    padding: 25px 18px;
+    min-height: 570px;
+    display: flex;
+    flex-direction: column;
+}
+
+.brand {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 35px;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px;
+    background: var(--surface2);
+    border-radius: 13px;
+    margin-bottom: 30px;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #a78bfa, #7056d8);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-weight: bold;
+    font-size: 17px;
+}
+
+.profile-name {
+    font-size: 13px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.profile-label {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+.nav-title {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin: 0 0 12px 10px;
+}
+
+.nav-btn {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: var(--muted);
+    padding: 13px;
+    border-radius: 11px;
+    margin-bottom: 7px;
+    font-size: 14px;
+}
+
+.nav-btn.active {
+    color: var(--primary);
+    background: var(--surface2);
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+}
+
+.theme-btn,
+.logout-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 11px;
+    margin-top: 10px;
+    background: var(--surface2);
+    color: var(--text);
+}
+
+/* MAIN AREA */
+
+.main-content {
+    padding: 30px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.topbar h1 {
+    font-size: 26px;
+}
+
+.topbar p {
+    color: var(--muted);
+    margin-top: 5px;
+    font-size: 13px;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.icon-btn {
+    background: var(--surface2);
+    color: var(--text);
+    padding: 11px;
+    border-radius: 11px;
+    font-size: 18px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 13px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    padding: 18px;
+    background: var(--surface2);
+    border-radius: 15px;
+}
+
+.stat-card p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 9px;
+}
+
+.stat-card h2 {
+    font-size: 25px;
+}
+
+.task-heading {
+    font-size: 17px;
+    margin-bottom: 15px;
+}
+
+.task-input {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.task-input input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    border-radius: 11px;
+    outline: none;
+    font-size: 14px;
+}
+
+.add-btn {
+    background: var(--primary);
+    color: white;
+    padding: 0 20px;
+    border-radius: 11px;
+}
+
+.task-list {
+    list-style: none;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    margin-bottom: 10px;
+    animation: appear .25s ease;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.task-item input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.task-text {
+    flex: 1;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.completed {
+    text-decoration: line-through;
+    color: var(--muted);
+}
+
+.task-action {
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.edit-btn {
+    background: #fff0d5;
+    color: #a46b0d;
+}
+
+.delete-btn {
+    background: #ffe5e8;
+    color: #d94b5b;
+}
+
+.empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 35px 10px;
+    background: var(--surface2);
+    border-radius: 13px;
+}
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.clear-btn {
+    background: transparent;
+    color: var(--red);
+    font-size: 12px;
+}
+
+@media(max-width: 750px) {
+    body {
+        padding: 15px 10px;
+    }
+
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        min-height: auto;
+        padding: 15px;
+    }
+
+    .brand {
+        margin-bottom: 15px;
+    }
+
+    .profile {
+        margin-bottom: 15px;
+    }
+
+    .nav-title {
+        margin-top: 10px;
+    }
+
+    .sidebar-bottom {
+        margin-top: 10px;
+    }
+
+    .main-content {
+        padding: 20px;
+    }
+}
+
+@media(max-width: 480px) {
+    .auth-card {
+        padding: 25px;
+    }
+
+    .stats {
+        gap: 7px;
+    }
+
+    .stat-card {
+        padding: 12px;
+    }
+
+    .stat-card h2 {
+        font-size: 20px;
+    }
+
+    .topbar h1 {
+        font-size: 21px;
+    }
+
+    .task-item {
+        flex-wrap: wrap;
+    }
+
+    .task-text {
+        min-width: 60%;
+    }
+
+    .task-input {
+        flex-wrap: wrap;
+    }
+
+    .task-input input {
+        width: 100%;
+        flex-basis: 100%;
+    }
+
+    .add-btn {
+        padding: 12px 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<section id="loginPage" class="auth-wrapper">
+
+    <div class="auth-theme">
+        <button class="icon-btn" onclick="toggleTheme()" id="loginTheme">🌙</button>
+    </div>
+
+    <div class="auth-card">
+
+        <div class="logo">
+            <span class="logo-icon">✦</span>
+            Task<span>ify.</span>
+        </div>
+
+        <h1>Welcome Back!</h1>
+        <p class="subtitle">Your day, your tasks, your way.</p>
+
+        <form id="loginForm">
+            <input type="email" id="loginEmail"
+                   placeholder="Email address" required>
+
+            <input type="password" id="loginPassword"
+                   placeholder="Password" required>
+
+            <button class="primary-btn" type="submit">Login →</button>
+        </form>
+
+        <p class="switch">
+            New to Taskify?
+            <span onclick="showSignup()">Create an account</span>
+        </p>
+    </div>
+</section>
+
+
+<!-- SIGNUP -->
+<section id="signupPage" class="auth-wrapper hidden">
+
+    <div class="auth-theme">
+        <button class="icon-btn" onclick="toggleTheme()" id="signupTheme">🌙</button>
+    </div>
+
+    <div class="auth-card">
+
+        <div class="logo">
+            <span class="logo-icon">✦</span>
+            Task<span>ify.</span>
+        </div>
+
+        <h1>Create Account</h1>
+        <p class="subtitle">Let's make your day productive!</p>
+
+        <form id="signupForm">
+            <input type="text" id="signupName"
+                   placeholder="Full name" required>
+
+            <input type="email" id="signupEmail"
+                   placeholder="Email address" required>
+
+            <input type="password" id="signupPassword"
+                   placeholder="Create password" minlength="6" required>
+
+            <button class="primary-btn" type="submit">Sign Up →</button>
+        </form>
+
+        <p class="switch">
+            Already have an account?
+            <span onclick="showLogin()">Login</span>
+        </p>
+    </div>
+</section>
+
+
+<!-- DASHBOARD -->
+<section id="dashboardPage" class="dashboard hidden">
+
+    <aside class="sidebar">
+
+        <div class="brand">✦ Taskify.</div>
+
+        <div class="profile">
+            <div class="avatar" id="avatar">U</div>
+            <div>
+                <p class="profile-name" id="profileName">User</p>
+                <p class="profile-label">My Workspace</p>
+            </div>
+        </div>
+
+        <p class="nav-title">MENU</p>
+
+        <button class="nav-btn active" onclick="filterTasks('all',this)">
+            ◈ &nbsp; All Tasks
+        </button>
+
+        <button class="nav-btn" onclick="filterTasks('active',this)">
+            ◷ &nbsp; In Progress
+        </button>
+
+        <button class="nav-btn" onclick="filterTasks('completed',this)">
+            ✓ &nbsp; Completed
+        </button>
+
+        <div class="sidebar-bottom">
+            <button class="theme-btn" onclick="toggleTheme()">
+                <span id="themeText">☾ &nbsp; Dark Mode</span>
+            </button>
+
+            <button class="logout-btn" onclick="logout()">
+                ↪ &nbsp; Logout
+            </button>
+        </div>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>My Dashboard ✨</h1>
+                <p>Make today count. One task at a time.</p>
+            </div>
+
+            <div class="top-actions">
+                <button class="icon-btn" onclick="toggleTheme()" id="dashTheme">
+                    🌙
+                </button>
+            </div>
+        </div>
+
+
+        <!-- STATS -->
+        <div class="stats">
+
+            <div class="stat-card">
+                <p>Total Tasks</p>
+                <h2 id="totalCount">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>In Progress</p>
+                <h2 id="activeCount">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Completed</p>
+                <h2 id="completedCount">0</h2>
+            </div>
+
+        </div>
+
+
+        <h3 class="task-heading">Your Tasks</h3>
+
+        <div class="task-input">
+            <input type="text" id="taskInput"
+                   placeholder="What do you want to accomplish?">
+
+            <button class="add-btn" onclick="addTask()">+ Add Task</button>
+        </div>
+
+        <ul class="task-list" id="taskList"></ul>
+
+        <div class="footer">
+            <span id="remaining">0 tasks remaining</span>
+            <button class="clear-btn" onclick="clearCompleted()">
+                Clear completed
+            </button>
+        </div>
+
+    </main>
+
+</section>
+
+
+<script>
+
+// ELEMENTS
+const loginPage = document.getElementById("loginPage");
+const signupPage = document.getElementById("signupPage");
+const dashboardPage = document.getElementById("dashboardPage");
+const taskInput = document.getElementById("taskInput");
+const taskList = document.getElementById("taskList");
+
+let currentFilter = "all";
+
+
+// USER STORAGE
+function getUsers() {
+    return JSON.parse(localStorage.getItem("users")) || [];
+}
+
+function currentUser() {
+    return localStorage.getItem("currentUser");
+}
+
+function getTasks() {
+    return JSON.parse(
+        localStorage.getItem("tasks_" + currentUser())
+    ) || [];
+}
+
+function saveTasks(tasks) {
+    localStorage.setItem(
+        "tasks_" + currentUser(),
+        JSON.stringify(tasks)
+    );
+}
+
+
+// THEME
+function updateThemeButtons() {
+    const dark = document.body.classList.contains("dark");
+
+    document.getElementById("loginTheme").textContent = dark ? "☀️" : "🌙";
+    document.getElementById("signupTheme").textContent = dark ? "☀️" : "🌙";
+    document.getElementById("dashTheme").textContent = dark ? "☀️" : "🌙";
+
+    document.getElementById("themeText").textContent =
+        dark ? "☀  Light Mode" : "☾  Dark Mode";
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("dark");
+
+    const dark = document.body.classList.contains("dark");
+
+    localStorage.setItem("theme", dark ? "dark" : "light");
+
+    updateThemeButtons();
+}
+
+if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+}
+
+updateThemeButtons();
+
+
+// PAGE NAVIGATION
+function showLogin() {
+    loginPage.classList.remove("hidden");
+    signupPage.classList.add("hidden");
+    dashboardPage.classList.add("hidden");
+}
+
+function showSignup() {
+    loginPage.classList.add("hidden");
+    signupPage.classList.remove("hidden");
+    dashboardPage.classList.add("hidden");
+}
+
+
+// SIGNUP
+document.getElementById("signupForm")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const name = document.getElementById("signupName").value.trim();
+    const email = document.getElementById("signupEmail").value.trim().toLowerCase();
+    const password = document.getElementById("signupPassword").value;
+
+    const users = getUsers();
+
+    if (users.some(user => user.email === email)) {
+        alert("Email already registered!");
+        return;
+    }
+
+    users.push({
+        id: Date.now().toString(),
+        name,
+        email,
+        password
+    });
+
+    localStorage.setItem("users", JSON.stringify(users));
+
+    alert("Account created successfully! Please login.");
+
+    this.reset();
+    showLogin();
+
+});
+
+
+// LOGIN
+document.getElementById("loginForm")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const password = document.getElementById("loginPassword").value;
+
+    const user = getUsers().find(
+        u => u.email === email && u.password === password
+    );
+
+    if (!user) {
+        alert("Incorrect email or password!");
+        return;
+    }
+
+    localStorage.setItem("currentUser", user.email);
+
+    this.reset();
+
+    openDashboard();
+
+});
+
+
+// OPEN DASHBOARD
+function openDashboard() {
+
+    const user = getUsers().find(
+        u => u.email === currentUser()
+    );
+
+    if (!user) {
+        logout();
+        return;
+    }
+
+    loginPage.classList.add("hidden");
+    signupPage.classList.add("hidden");
+    dashboardPage.classList.remove("hidden");
+
+    document.getElementById("profileName").textContent = user.name;
+    document.getElementById("avatar").textContent =
+        user.name.charAt(0).toUpperCase();
+
+    currentFilter = "all";
+
+    document.querySelectorAll(".nav-btn").forEach((btn, i) => {
+        btn.classList.toggle("active", i === 0);
+    });
+
+    displayTasks();
+    updateThemeButtons();
+
+}
+
+
+// LOGOUT
+function logout() {
+    localStorage.removeItem("currentUser");
+    taskInput.value = "";
+    showLogin();
+}
+
+
+// ADD TASK
+function addTask() {
+
+    const value = taskInput.value.trim();
+
+    if (!value) {
+        alert("Please enter a task!");
+        return;
+    }
+
+    const tasks = getTasks();
+
+    tasks.push({
+        id: Date.now().toString(),
+        task: value,
+        is_completed: false
+    });
+
+    saveTasks(tasks);
+
+    taskInput.value = "";
+
+    displayTasks();
+
+}
+
+
+// DISPLAY TASKS
+function displayTasks() {
+
+    const tasks = getTasks();
+
+    taskList.innerHTML = "";
+
+    const filtered = tasks.filter(task => {
+
+        if (currentFilter === "active") {
+            return !task.is_completed;
+        }
+
+        if (currentFilter === "completed") {
+            return task.is_completed;
+        }
+
+        return true;
+    });
+
+
+    if (filtered.length === 0) {
+        taskList.innerHTML =
+            '<li class="empty">🌸 Nothing here yet. Add a task to get started!</li>';
+    }
+
+
+    filtered.forEach(task => {
+
+        const li = document.createElement("li");
+        li.className = "task-item";
+
+        // STORE UNIQUE ID
+        li.dataset.id = task.id;
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.is_completed;
+
+        const span = document.createElement("span");
+        span.className = "task-text";
+        span.textContent = task.task;
+
+        if (task.is_completed) {
+            span.classList.add("completed");
+        }
+
+        const edit = document.createElement("button");
+        edit.className = "task-action edit-btn";
+        edit.textContent = "Edit";
+
+        const del = document.createElement("button");
+        del.className = "task-action delete-btn";
+        del.textContent = "Delete";
+
+
+        // COMPLETE TASK
+        checkbox.addEventListener("change", () => {
+
+            const allTasks = getTasks();
+
+            const selected = allTasks.find(
+                t => t.id === li.dataset.id
+            );
+
+            selected.is_completed = checkbox.checked;
+
+            saveTasks(allTasks);
+            displayTasks();
+
+        });
+
+
+        // UPDATE TASK
+        edit.addEventListener("click", () => {
+
+            const allTasks = getTasks();
+
+            const selected = allTasks.find(
+                t => t.id === li.dataset.id
+            );
+
+            const updated = prompt("Edit your task:", selected.task);
+
+            if (updated === null || updated.trim() === "") {
+                return;
+            }
+
+            selected.task = updated.trim();
+
+            saveTasks(allTasks);
+            displayTasks();
+
+        });
+
+
+        // DELETE TASK
+        del.addEventListener("click", () => {
+
+            if (!confirm("Delete this task?")) {
+                return;
+            }
+
+            const allTasks = getTasks().filter(
+                t => t.id !== li.dataset.id
+            );
+
+            saveTasks(allTasks);
+            displayTasks();
+
+        });
+
+
+        li.append(checkbox, span, edit, del);
+        taskList.appendChild(li);
+
+    });
+
+
+    // UPDATE STATISTICS
+    const completed = tasks.filter(t => t.is_completed).length;
+    const active = tasks.length - completed;
+
+    document.getElementById("totalCount").textContent = tasks.length;
+    document.getElementById("activeCount").textContent = active;
+    document.getElementById("completedCount").textContent = completed;
+
+    document.getElementById("remaining").textContent =
+        active + " tasks remaining";
+
+}
+
+
+// FILTER TASKS
+function filterTasks(filter, button) {
+
+    currentFilter = filter;
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    displayTasks();
+
+}
+
+
+// CLEAR COMPLETED
+function clearCompleted() {
+
+    const remainingTasks = getTasks().filter(
+        task => !task.is_completed
+    );
+
+    saveTasks(remainingTasks);
+    displayTasks();
+
+}
+
+
+// ENTER KEY
+taskInput.addEventListener("keydown", function(e) {
+
+    if (e.key === "Enter") {
+        addTask();
+    }
+
+});
+
+
+// CHECK LOGIN
+window.addEventListener("DOMContentLoaded", function() {
+
+    const user = currentUser();
+
+    if (user && getUsers().some(u => u.email === user)) {
+        openDashboard();
+    } else {
+        showLogin();
+    }
+
+});
+
+</script>
+
+</body>
+</html>
