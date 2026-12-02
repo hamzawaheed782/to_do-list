@@ -1,13 +1,18 @@
 import 'dotenv/config';
 import express from 'express';
 import cookieParser from 'cookie-parser';
+import cors from 'cors';
 
 import routes from './modules/routes.js';
-import { connectdb } from './database/db.js';
+import { connectdb} from './database/db.js';
 
 const app = express();
 const port = 3000;
 
+app.use(cors({
+  origin: process.env.CLIENT_ORIGIN || 'http://localhost:5500',
+  credentials: true,
+}));
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -17,13 +22,6 @@ app.use('/', routes);
 app.use((_req, res) => {
   res.status(404).json({ message: 'Route not found' });
 });
-
-// app.use((error, _req, res, _next) => {
-//   console.error(error);
-//   res.status(error.status || 500).json({
-//     message: error.message || 'Internal server error',
-//   });
-// });
 
 connectdb()
   .then(() => {
