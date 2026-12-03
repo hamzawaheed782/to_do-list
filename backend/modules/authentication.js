@@ -19,7 +19,6 @@ function generateOtp() {
 
 async function sendOtpEmail(email, otp) {
   if (!resend) {
-
     throw new Error('Email verification is not configured');
   }
 
