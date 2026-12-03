@@ -1,10 +1,43 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import crypto from 'node:crypto';
 import { ObjectId } from 'mongodb';
-
+import { Resend } from 'resend';
 import { getdb } from '../database/db.js';
 
-const JWT_SECRET = process.env.JWT_SECRET
+const resendApiKey = process.env.RESEND_API_KEY;
+
+const resend = resendApiKey
+  ? new Resend(resendApiKey)
+  : null;
+
+const JWT_SECRET = process.env.JWT_SECRET;
+
+function generateOtp() {
+  return String(crypto.randomInt(100000, 1000000));
+}
+
+async function sendOtpEmail(email, otp) {
+  if (!resend) {
+    if (process.env.NODE_ENV !== 'production') {
+      console.warn(`[Development] Verification code for ${email}: ${otp}`);
+      return;
+    }
+
+    throw new Error('Email verification is not configured');
+  }
+
+  const { error } = await resend.emails.send({
+    from: process.env.RESEND_FROM || 'Taskify <onboarding@resend.dev>',
+    to: [email],
+    subject: 'Verify your Taskify account',
+    html: `<div style="font-family:Arial,sans-serif"><h2>Verify your email</h2><p>Your verification code is:</p><h1 style="letter-spacing:6px">${otp}</h1><p>This code expires in 10 minutes.</p></div>`,
+  });
+
+  if (error) {
+    throw new Error(error.message || 'Could not send verification email');
+  }
+}
 
 export function signToken(userId) {
   return jwt.sign({ userId: userId.toString() }, JWT_SECRET, { expiresIn: '7d' });
@@ -52,20 +85,107 @@ export async function register(req, res) {
       return res.status(409).json({ message: 'An account with this email already exists' });
     }
 
-    const result = await users.insertOne({
-      name: name.trim(),
-      email: normalizedEmail,
-      password: await bcrypt.hash(password, 12),
-      createdAt: new Date(),
-    });
+    const otp = generateOtp();
+    await getdb().collection('pending_registrations').updateOne(
+      { email: normalizedEmail },
+      {
+        $set: {
+          name: name.trim(),
+          passwordHash: await bcrypt.hash(password, 12),
+          otpHash: await bcrypt.hash(otp, 10),
+          expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+          createdAt: new Date(),
+        },
+      },
+      { upsert: true },
+    );
 
-    setAuthCookie(res, signToken(result.insertedId));
-    return res.status(201).json({
-      user: { id: result.insertedId, name: name.trim(), email: normalizedEmail },
+    await sendOtpEmail(normalizedEmail, otp);
+
+    return res.status(200).json({
+      message: 'Verification code sent to your email',
+      email: normalizedEmail,
     });
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ message: 'Could not register user' });
+    return res.status(500).json({ message: error.message || 'Could not start registration' });
+  }
+}
+
+export async function verify(req, res) {
+  try {
+    const email = req.body.email?.trim().toLowerCase();
+    const otp = String(req.body.otp || '').trim();
+
+    if (!email || !/^\d{6}$/.test(otp)) {
+      return res.status(400).json({ message: 'A valid email and 6-digit code are required' });
+    }
+
+    const pendingCollection = getdb().collection('pending_registrations');
+    const pending = await pendingCollection.findOne({ email });
+
+    if (!pending) {
+      return res.status(400).json({ message: 'No pending registration found' });
+    }
+    if (pending.expiresAt <= new Date()) {
+      await pendingCollection.deleteOne({ _id: pending._id });
+      return res.status(400).json({ message: 'Verification code has expired' });
+    }
+    if (!(await bcrypt.compare(otp, pending.otpHash))) {
+      return res.status(400).json({ message: 'Invalid verification code' });
+    }
+
+    const users = getdb().collection('email');
+    if (await users.findOne({ email })) {
+      await pendingCollection.deleteOne({ _id: pending._id });
+      return res.status(409).json({ message: 'An account with this email already exists' });
+    }
+
+    const result = await users.insertOne({
+      name: pending.name,
+      email,
+      password: pending.passwordHash,
+      emailVerified: true,
+      createdAt: new Date(),
+    });
+
+    await pendingCollection.deleteOne({ _id: pending._id });
+    setAuthCookie(res, signToken(result.insertedId));
+
+    return res.status(201).json({
+      message: 'Email verified and account created',
+      user: { id: result.insertedId, name: pending.name, email },
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: 'Could not verify account' });
+  }
+}
+
+export async function resendVerification(req, res) {
+  try {
+    const email = req.body.email?.trim().toLowerCase();
+    if (!email) {
+      return res.status(400).json({ message: 'Email is required' });
+    }
+
+    const pendingCollection = getdb().collection('pending_registrations');
+    const pending = await pendingCollection.findOne({ email });
+    if (!pending) {
+      return res.status(400).json({ message: 'No pending registration found' });
+    }
+
+    const otp = generateOtp();
+    await pendingCollection.updateOne(
+      { _id: pending._id },
+      { $set: { otpHash: await bcrypt.hash(otp, 10), expiresAt: new Date(Date.now() + 10 * 60 * 1000) } },
+    );
+    await sendOtpEmail(email, otp);
+
+    return res.json({ message: 'A new verification code was sent' });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: error.message || 'Could not resend verification code' });
   }
 }
 

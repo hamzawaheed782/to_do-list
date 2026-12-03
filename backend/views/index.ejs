@@ -611,6 +611,40 @@ button {
         </div>
     </section>
 
+    <!-- VERIFY EMAIL PAGE -->
+    <section id="verifyPage" class="auth-container hidden">
+        <div class="auth-card">
+            <div class="logo">Taskify.</div>
+            <p class="auth-subtitle">We sent a 6-digit code to your email.</p>
+
+            <h2>Verify Your Email</h2>
+
+            <form id="verifyForm">
+                <div class="form-group">
+                    <label>Verification Code</label>
+                    <input type="text" id="verifyOtp"
+                           placeholder="Enter 6-digit code"
+                           inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required>
+                </div>
+
+                <p id="verifyError" class="error-message"></p>
+
+                <button type="submit" class="primary-btn" id="verifySubmit">
+                    Verify & Create Account
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Didn't receive it?
+                <span id="resendOtp">Resend Code</span>
+            </p>
+
+            <p class="auth-switch">
+                <span onclick="showSignup()">Back to Sign Up</span>
+            </p>
+        </div>
+    </section>
+
     <!-- DASHBOARD -->
     <section id="dashboardPage" class="dashboard hidden">
 
@@ -726,6 +760,7 @@ const API_BASE = window.location.origin;
 let currentUser = null;
 let tasks = [];
 let currentFilter = "all";
+let pendingVerificationEmail = "";
 
 /* ==================================
    API REQUEST FUNCTION
@@ -774,18 +809,30 @@ async function apiRequest(endpoint, method = "GET", body = null) {
 function showLogin() {
     document.getElementById("loginPage").classList.remove("hidden");
     document.getElementById("signupPage").classList.add("hidden");
+    document.getElementById("verifyPage").classList.add("hidden");
     document.getElementById("dashboardPage").classList.add("hidden");
 }
 
 function showSignup() {
     document.getElementById("loginPage").classList.add("hidden");
     document.getElementById("signupPage").classList.remove("hidden");
+    document.getElementById("verifyPage").classList.add("hidden");
     document.getElementById("dashboardPage").classList.add("hidden");
+}
+
+function showVerification(email) {
+    pendingVerificationEmail = email;
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("signupPage").classList.add("hidden");
+    document.getElementById("verifyPage").classList.remove("hidden");
+    document.getElementById("dashboardPage").classList.add("hidden");
+    showError("verifyError", "");
 }
 
 function showDashboard() {
     document.getElementById("loginPage").classList.add("hidden");
     document.getElementById("signupPage").classList.add("hidden");
+    document.getElementById("verifyPage").classList.add("hidden");
     document.getElementById("dashboardPage").classList.remove("hidden");
 }
 
@@ -813,19 +860,17 @@ document.getElementById("signupForm").addEventListener("submit", async function(
 
     try {
         button.disabled = true;
-        button.textContent = "Creating Account...";
+        button.textContent = "Requesting OTP...";
 
-        await apiRequest("/login/register", "POST", {
+        await apiRequest("/register", "POST", {
             name,
             email,
             password
         });
 
-        alert("Account created successfully! Please login.");
-
         document.getElementById("signupForm").reset();
         showError("signupError", "");
-        showLogin();
+        showVerification(email);
 
     } catch (error) {
         showError("signupError", error.message);
@@ -873,6 +918,59 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
     } finally {
         button.disabled = false;
         button.textContent = "Login";
+    }
+});
+
+/* ==================================
+   VERIFY EMAIL
+================================== */
+
+document.getElementById("verifyForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const otp = document.getElementById("verifyOtp").value.trim();
+    const button = document.getElementById("verifySubmit");
+
+    try {
+        button.disabled = true;
+        button.textContent = "Verifying...";
+
+        const data = await apiRequest("/verify", "POST", {
+            email: pendingVerificationEmail,
+            otp
+        });
+
+        currentUser = data.user;
+        document.getElementById("verifyForm").reset();
+        pendingVerificationEmail = "";
+        await openDashboard();
+
+    } catch (error) {
+        showError("verifyError", error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Verify & Create Account";
+    }
+});
+
+document.getElementById("resendOtp").addEventListener("click", async function() {
+    if (!pendingVerificationEmail) {
+        showError("verifyError", "Go back and create an account first.");
+        return;
+    }
+
+    try {
+        this.style.pointerEvents = "none";
+        await apiRequest("/register/resend", "POST", {
+            email: pendingVerificationEmail
+        });
+        showError("verifyError", "A new code was sent to your email.");
+    } catch (error) {
+        showError("verifyError", error.message);
+    } finally {
+        setTimeout(() => {
+            this.style.pointerEvents = "";
+        }, 30000);
     }
 });
 
