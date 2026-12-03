@@ -19,10 +19,6 @@ function generateOtp() {
 
 async function sendOtpEmail(email, otp) {
   if (!resend) {
-    if (process.env.NODE_ENV !== 'production') {
-      console.warn(`[Development] Verification code for ${email}: ${otp}`);
-      return;
-    }
 
     throw new Error('Email verification is not configured');
   }
