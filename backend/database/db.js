@@ -17,6 +17,8 @@ async function connectdb() {
   database = client.db('to_do');
 
   await database.collection('email').createIndex({ email: 1 }, { unique: true });
+  await database.collection('pending_registrations').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+  await database.collection('pending_registrations').createIndex({ email: 1 }, { unique: true });
   await database.collection('tasks').createIndex({ userId: 1 });
 
   console.log('-- Database connected --');

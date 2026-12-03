@@ -1,13 +1,16 @@
 import { Router } from "express";
-import { authenticate, login, logout, me, register } from "./authentication.js";
+import { authenticate, login, logout, me, register, resendVerification, verify } from "./authentication.js";
 import { addTask, deleteTask, getTasks, updateTask } from "./to_do.js";
 
 const routes = Router();
 
 routes.get("/health", (_req, res) => res.json({ status: "ok" }));
 
-routes.post("/login/register", register);
 routes.post("/register", register);
+routes.post("/login/register", register);
+routes.post("/verify", verify);
+routes.post("/register/verify", verify);
+routes.post("/register/resend", resendVerification);
 routes.post("/login", login);
 routes.post("/logout", logout);
 routes.get("/auth/me", authenticate, me);
