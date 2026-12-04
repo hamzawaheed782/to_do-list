@@ -9,7 +9,7 @@ routes.get("/health", (_req, res) => res.json({ status: "ok" }));
 routes.post("/register", register);
 routes.post("/login/register", register);
 routes.post("/verify", verify);
-routes.post("/register/verify", verify);
+//routes.post("/register/verify", verify);
 routes.post("/register/resend", resendVerification);
 routes.post("/login", login);
 routes.post("/logout", logout);
