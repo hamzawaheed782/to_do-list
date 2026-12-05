@@ -13,35 +13,37 @@ function generateOtp() {
 }
 
 async function sendOtpEmail(email, otp) {
-  try{
-  const user = process.env.EMAIL_USER;
-  const pass = process.env.EMAIL_PASS?.replace(/\s/g, "");
-  
-  if (!user || !pass || pass === "replace-with-google-app-password") {
-    throw new Error(
-      "Missing Gmail credentials. Set EMAIL_USER and EMAIL_PASS in nodemailer/.env"
-    );
-  }
-  
-  const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: { user, pass }
-  });
-  await transporter.verify();
+  try {
+    const user = process.env.EMAIL_USER;
+    const pass = process.env.EMAIL_PASS?.replace(/\s/g, "");
 
-  const info = await transporter.sendMail({
-    from: `"My Application" <${user}>`,
-    to: email,
-    subject: "Testing Nodemailer",
-    text: "Hello! This is testing email using Nodemailer.",
-    html: `
-    <h1>OTP</h1>
-    <p>${otp}</p>`
-  });
+    if (!user || !pass || pass === "replace-with-google-app-password") {
+      throw new Error(
+        "Missing Gmail credentials. Set EMAIL_USER and EMAIL_PASS in nodemailer/.env"
+      );
+    }
 
-  console.log("Email sent:", info.messageId);
-  }catch(err){
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: { user, pass }
+    });
+    await transporter.verify();
+
+    const info = await transporter.sendMail({
+      from: `"My Application" <${user}>`,
+      to: email,
+      subject: "Your verification code",
+      text: `Your verification code is ${otp}. It expires in 10 minutes.`,
+      html: `
+        <h1>Your verification code</h1>
+        <p><strong>${otp}</strong></p>
+        <p>This code expires in 10 minutes.</p>`
+    });
+
+    console.log("Email sent:", info.messageId);
+  } catch (err) {
     console.error(err);
+    throw err;
   }
 }
 
@@ -231,6 +233,122 @@ export async function me(req, res) {
   if (!user) return res.status(401).json({ message: 'User not found' });
 
   return res.json({ user: { id: user._id, name: user.name, email: user.email } });
+}
+
+export async function forgotPassword(req, res) {
+  try {
+    const email = req.body.email?.trim().toLowerCase();
+    if (!email) {
+      return res.status(400).json({ message: 'Email is required' });
+    }
+
+    const users = getdb().collection('email');
+    const user = await users.findOne({ email });
+
+    if (user) {
+      const otp = generateOtp();
+      await getdb().collection('pending_password_resets').updateOne(
+        { email },
+        {
+          $set: {
+            userId: user._id,
+            otpHash: await bcrypt.hash(otp, 10),
+            expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+            createdAt: new Date(),
+          },
+        },
+        { upsert: true },
+      );
+
+      await sendOtpEmail(email, otp);
+    }
+
+    return res.json({
+      message: 'If an account exists for this email, a password reset code was sent',
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: 'Could not start password reset' });
+  }
+}
+
+export async function resetPassword(req, res) {
+  try {
+    const email = req.body.email?.trim().toLowerCase();
+    const otp = String(req.body.otp || '').trim();
+    const newPassword = req.body.newPassword;
+
+    if (!email || !/^\d{6}$/.test(otp)) {
+      return res.status(400).json({ message: 'A valid email and 6-digit code are required' });
+    }
+    if (!newPassword || newPassword.length < 6) {
+      return res.status(400).json({ message: 'Password must be at least 6 characters' });
+    }
+
+    const resetCollection = getdb().collection('pending_password_resets');
+    const pendingReset = await resetCollection.findOne({ email });
+
+    if (!pendingReset) {
+      return res.status(400).json({ message: 'No password reset request found' });
+    }
+    if (pendingReset.expiresAt <= new Date()) {
+      await resetCollection.deleteOne({ _id: pendingReset._id });
+      return res.status(400).json({ message: 'Password reset code has expired' });
+    }
+    if (!(await bcrypt.compare(otp, pendingReset.otpHash))) {
+      return res.status(400).json({ message: 'Invalid password reset code' });
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 12);
+    const result = await getdb().collection('email').updateOne(
+      { _id: pendingReset.userId },
+      { $set: { password: passwordHash, updatedAt: new Date() } },
+    );
+
+    if (!result.matchedCount) {
+      await resetCollection.deleteOne({ _id: pendingReset._id });
+      return res.status(400).json({ message: 'User account no longer exists' });
+    }
+
+    await resetCollection.deleteOne({ _id: pendingReset._id });
+    return res.json({ message: 'Password reset successfully' });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: 'Could not reset password' });
+  }
+}
+
+export async function resendPasswordResetOtp(req, res) {
+  try {
+    const email = req.body.email?.trim().toLowerCase();
+    if (!email) {
+      return res.status(400).json({ message: 'Email is required' });
+    }
+
+    const resetCollection = getdb().collection('pending_password_resets');
+    const pendingReset = await resetCollection.findOne({ email });
+
+    if (pendingReset) {
+      const otp = generateOtp();
+      await resetCollection.updateOne(
+        { _id: pendingReset._id },
+        {
+          $set: {
+            otpHash: await bcrypt.hash(otp, 10),
+            expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+          },
+        },
+      );
+      await sendOtpEmail(email, otp);
+    }
+
+    return res.json({
+      message: 'If a password reset request exists, a new code was sent',
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: 'Could not resend password reset code' });
+  }
 }
 
 export function logout(_req, res) {
