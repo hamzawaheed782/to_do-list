@@ -40,8 +40,10 @@ async function sendOtpEmail(email, otp) {
   });
 
   console.log("Email sent:", info.messageId);
-  }catch(err){
-    console.error(err);
+  }
+  catch (err) {
+  console.error('OTP email error:', err)
+  throw new Error('Unable to send verification email. Please try again.')
   }
 }
 
