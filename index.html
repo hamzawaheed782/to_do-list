@@ -1,0 +1,1325 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taskify - Manage Your Tasks</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+:root {
+    --bg: #f5f3ff;
+    --card: #ffffff;
+    --text: #29243d;
+    --muted: #77718c;
+    --primary: #7654d6;
+    --primary-dark: #6040bd;
+    --border: #e8e3f5;
+    --input: #faf9ff;
+    --danger: #e05268;
+    --shadow: 0 8px 25px rgba(60, 40, 100, 0.08);
+}
+
+body.dark {
+    --bg: #171522;
+    --card: #242132;
+    --text: #f5f2ff;
+    --muted: #aaa3bd;
+    --primary: #a58af5;
+    --primary-dark: #9273e8;
+    --border: #393449;
+    --input: #302c40;
+    --danger: #ff7185;
+    --shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: 0.3s;
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.container {
+    width: 100%;
+    min-height: 100vh;
+}
+
+/* AUTHENTICATION */
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.auth-card {
+    background: var(--card);
+    width: 100%;
+    max-width: 420px;
+    padding: 35px;
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+}
+
+.logo {
+    color: var(--primary);
+    font-size: 30px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.auth-subtitle {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 28px;
+    font-size: 14px;
+}
+
+.auth-card h2 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.form-group {
+    margin-bottom: 17px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border);
+    background: var(--input);
+    color: var(--text);
+    border-radius: 9px;
+    outline: none;
+}
+
+.form-group input:focus {
+    border-color: var(--primary);
+}
+
+.primary-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--primary);
+    color: white;
+    border-radius: 9px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.primary-btn:hover {
+    background: var(--primary-dark);
+}
+
+.auth-switch {
+    text-align: center;
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.auth-switch span {
+    color: var(--primary);
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.error-message {
+    color: var(--danger);
+    font-size: 13px;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+/* DASHBOARD */
+
+.dashboard {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 245px;
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    padding: 25px 18px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-logo {
+    font-size: 27px;
+    font-weight: bold;
+    color: var(--primary);
+    margin: 5px 10px 35px;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: var(--input);
+    border-radius: 12px;
+    margin-bottom: 30px;
+}
+
+.avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.profile-info h4 {
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+
+.profile-info p {
+    color: var(--muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.sidebar-heading {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 0 10px 12px;
+    letter-spacing: 1px;
+}
+
+.nav-btn {
+    width: 100%;
+    padding: 13px;
+    text-align: left;
+    border-radius: 9px;
+    color: var(--muted);
+    background: transparent;
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+    background: var(--bg);
+    color: var(--primary);
+    font-weight: bold;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+}
+
+.logout-btn {
+    color: var(--danger);
+}
+
+.main-content {
+    flex: 1;
+    padding: 35px;
+    min-width: 0;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 35px;
+}
+
+.topbar h1 {
+    font-size: 27px;
+}
+
+.topbar p {
+    color: var(--muted);
+    margin-top: 7px;
+    font-size: 14px;
+}
+
+.theme-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 11px 15px;
+    border-radius: 10px;
+}
+
+/* STATISTICS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 22px;
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.stat-card h2 {
+    font-size: 28px;
+}
+
+/* TASK SECTION */
+
+.task-section {
+    background: var(--card);
+    padding: 25px;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.section-header h2 {
+    font-size: 19px;
+}
+
+.clear-btn {
+    color: var(--danger);
+    background: transparent;
+    font-size: 13px;
+}
+
+.add-task {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.add-task input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--border);
+    background: var(--input);
+    color: var(--text);
+    border-radius: 9px;
+    outline: none;
+}
+
+.add-task input:focus {
+    border-color: var(--primary);
+}
+
+.add-btn {
+    background: var(--primary);
+    color: white;
+    padding: 0 22px;
+    border-radius: 9px;
+    font-weight: bold;
+}
+
+.add-btn:hover {
+    background: var(--primary-dark);
+}
+
+.task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    background: var(--input);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.task-checkbox {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.task-text {
+    flex: 1;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+
+.task-text.completed {
+    text-decoration: line-through;
+    color: var(--muted);
+}
+
+.task-actions {
+    display: flex;
+    gap: 7px;
+}
+
+.action-btn {
+    padding: 7px 9px;
+    border-radius: 6px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 12px;
+    border: 1px solid var(--border);
+}
+
+.action-btn:hover {
+    border-color: var(--primary);
+}
+
+.delete-btn {
+    color: var(--danger);
+}
+
+.empty-message {
+    text-align: center;
+    padding: 35px 10px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 25px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 800px) {
+    .sidebar {
+        width: 190px;
+    }
+
+    .main-content {
+        padding: 25px 18px;
+    }
+
+    .stats {
+        gap: 10px;
+    }
+}
+
+@media (max-width: 600px) {
+    .dashboard {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 15px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-logo {
+        margin: 5px 5px 15px;
+    }
+
+    .profile {
+        margin-bottom: 15px;
+    }
+
+    .sidebar-heading {
+        display: none;
+    }
+
+    .sidebar nav {
+        display: flex;
+        gap: 5px;
+        overflow-x: auto;
+    }
+
+    .nav-btn {
+        white-space: nowrap;
+        width: auto;
+        margin: 0;
+    }
+
+    .sidebar-bottom {
+        margin-top: 10px;
+    }
+
+    .main-content {
+        padding: 22px 14px;
+    }
+
+    .topbar h1 {
+        font-size: 22px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .add-task {
+        flex-direction: column;
+    }
+
+    .add-btn {
+        padding: 13px;
+    }
+
+    .task-item {
+        flex-wrap: wrap;
+    }
+
+    .task-actions {
+        margin-left: 30px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LOGIN PAGE -->
+    <section id="loginPage" class="auth-container">
+        <div class="auth-card">
+            <div class="logo">Taskify.</div>
+            <p class="auth-subtitle">Organize your day, achieve your goals.</p>
+
+            <h2>Welcome Back!</h2>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="loginEmail"
+                           placeholder="Enter your email" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword"
+                           placeholder="Enter your password" required>
+                </div>
+
+                <p id="loginError" class="error-message"></p>
+
+                <button type="submit" class="primary-btn" id="loginSubmit">
+                    Login
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Don't have an account?
+                <span onclick="showSignup()">Sign Up</span>
+            </p>
+        </div>
+    </section>
+
+    <!-- SIGNUP PAGE -->
+    <section id="signupPage" class="auth-container hidden">
+        <div class="auth-card">
+            <div class="logo">Taskify.</div>
+            <p class="auth-subtitle">Start organizing your life today.</p>
+
+            <h2>Create Account</h2>
+
+            <form id="signupForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="signupName"
+                           placeholder="Enter your name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="signupEmail"
+                           placeholder="Enter your email" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="signupPassword"
+                           placeholder="Create a password"
+                           minlength="6" required>
+                </div>
+
+                <p id="signupError" class="error-message"></p>
+
+                <button type="submit" class="primary-btn" id="signupSubmit">
+                    Create Account
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Already have an account?
+                <span onclick="showLogin()">Login</span>
+            </p>
+        </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="dashboardPage" class="dashboard hidden">
+
+        <aside class="sidebar">
+            <div class="sidebar-logo">Taskify.</div>
+
+            <div class="profile">
+                <div class="avatar" id="userAvatar">U</div>
+
+                <div class="profile-info">
+                    <h4 id="userName">User</h4>
+                    <p id="userEmail">user@email.com</p>
+                </div>
+            </div>
+
+            <p class="sidebar-heading">MENU</p>
+
+            <nav>
+                <button class="nav-btn active" data-filter="all">
+                    ☰ All Tasks
+                </button>
+
+                <button class="nav-btn" data-filter="active">
+                    ◷ In Progress
+                </button>
+
+                <button class="nav-btn" data-filter="completed">
+                    ✓ Completed
+                </button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <button class="nav-btn" id="logoutBtn">
+                    ↪ Logout
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h1>My Dashboard</h1>
+                    <p>Manage your tasks and stay productive.</p>
+                </div>
+
+                <button class="theme-btn" id="themeBtn">
+                    🌙 Dark Mode
+                </button>
+            </header>
+
+            <!-- STATISTICS -->
+            <div class="stats">
+                <div class="stat-card">
+                    <p>Total Tasks</p>
+                    <h2 id="totalCount">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>In Progress</p>
+                    <h2 id="activeCount">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Completed</p>
+                    <h2 id="completedCount">0</h2>
+                </div>
+            </div>
+
+            <!-- TASK MANAGER -->
+            <section class="task-section">
+
+                <div class="section-header">
+                    <h2>My Tasks</h2>
+
+                    <button class="clear-btn" id="clearCompletedBtn">
+                        Clear Completed
+                    </button>
+                </div>
+
+                <form class="add-task" id="taskForm">
+                    <input type="text" id="taskInput"
+                           placeholder="What do you need to do?"
+                           required maxlength="500">
+
+                    <button type="submit" class="add-btn" id="addTaskBtn">
+                        + Add Task
+                    </button>
+                </form>
+
+                <div class="task-list" id="taskList">
+                    <p class="empty-message">Loading tasks...</p>
+                </div>
+
+            </section>
+
+            <div class="footer" id="taskFooter">
+                You have 0 tasks remaining.
+            </div>
+
+        </main>
+    </section>
+
+</div>
+
+<script>
+/* ==================================
+   BACKEND CONFIGURATION
+================================== */
+
+const API_BASE = "http://localhost:3000";
+
+let currentUser = null;
+let tasks = [];
+let currentFilter = "all";
+
+/* ==================================
+   API REQUEST FUNCTION
+================================== */
+
+async function apiRequest(endpoint, method = "GET", body = null) {
+
+    const options = {
+        method: method,
+        credentials: "include",
+        headers: {}
+    };
+
+    if (body !== null) {
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(API_BASE + endpoint, options);
+
+    const responseText = await response.text();
+
+    let data = {};
+
+    if (responseText) {
+        try {
+            data = JSON.parse(responseText);
+        } catch {
+            data = { message: responseText };
+        }
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            data.message || data.error || "Something went wrong."
+        );
+    }
+
+    return data;
+}
+
+/* ==================================
+   PAGE NAVIGATION
+================================== */
+
+function showLogin() {
+    document.getElementById("loginPage").classList.remove("hidden");
+    document.getElementById("signupPage").classList.add("hidden");
+    document.getElementById("dashboardPage").classList.add("hidden");
+}
+
+function showSignup() {
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("signupPage").classList.remove("hidden");
+    document.getElementById("dashboardPage").classList.add("hidden");
+}
+
+function showDashboard() {
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("signupPage").classList.add("hidden");
+    document.getElementById("dashboardPage").classList.remove("hidden");
+}
+
+/* ==================================
+   ERROR MESSAGE
+================================== */
+
+function showError(elementId, message) {
+    document.getElementById(elementId).textContent = message;
+}
+
+/* ==================================
+   SIGNUP
+================================== */
+
+document.getElementById("signupForm").addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const name = document.getElementById("signupName").value.trim();
+    const email = document.getElementById("signupEmail").value.trim();
+    const password = document.getElementById("signupPassword").value;
+
+    const button = document.getElementById("signupSubmit");
+
+    try {
+        button.disabled = true;
+        button.textContent = "Creating Account...";
+
+        await apiRequest("/login/register", "POST", {
+            name,
+            email,
+            password
+        });
+
+        alert("Account created successfully! Please login.");
+
+        document.getElementById("signupForm").reset();
+        showError("signupError", "");
+        showLogin();
+
+    } catch (error) {
+        showError("signupError", error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Create Account";
+    }
+});
+
+/* ==================================
+   LOGIN
+================================== */
+
+document.getElementById("loginForm").addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    const button = document.getElementById("loginSubmit");
+
+    try {
+        button.disabled = true;
+        button.textContent = "Logging in...";
+
+        await apiRequest("/login", "POST", {
+            email,
+            password
+        });
+
+        currentUser = await getCurrentUser();
+
+        if (!currentUser) {
+            throw new Error("Login succeeded, but user details could not be loaded.");
+        }
+
+        document.getElementById("loginForm").reset();
+        showError("loginError", "");
+
+        await openDashboard();
+
+    } catch (error) {
+        showError("loginError", error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Login";
+    }
+});
+
+/* ==================================
+   GET CURRENT USER
+================================== */
+
+async function getCurrentUser() {
+
+    const data = await apiRequest("/auth/me");
+
+    return data.user || data.data?.user || data;
+}
+
+/* ==================================
+   OPEN DASHBOARD
+================================== */
+
+async function openDashboard() {
+
+    if (!currentUser) {
+        showLogin();
+        return;
+    }
+
+    showDashboard();
+
+    const name = currentUser.name || "User";
+    const email = currentUser.email || "";
+
+    document.getElementById("userName").textContent = name;
+    document.getElementById("userEmail").textContent = email;
+
+    document.getElementById("userAvatar").textContent =
+        name.charAt(0).toUpperCase();
+
+    await loadTasks();
+}
+
+/* ==================================
+   LOAD TASKS FROM DATABASE
+================================== */
+
+async function loadTasks() {
+
+    const taskList = document.getElementById("taskList");
+
+    taskList.innerHTML = '<p class="empty-message">Loading tasks...</p>';
+
+    try {
+        const data = await apiRequest("/auth/me/to_do");
+
+        if (Array.isArray(data)) {
+            tasks = data;
+        } else if (Array.isArray(data.tasks)) {
+            tasks = data.tasks;
+        } else if (Array.isArray(data.data?.tasks)) {
+            tasks = data.data.tasks;
+        } else {
+            tasks = [];
+        }
+
+        renderTasks();
+
+    } catch (error) {
+        taskList.innerHTML = "";
+
+        const message = document.createElement("p");
+        message.className = "empty-message";
+        message.textContent = error.message;
+
+        taskList.appendChild(message);
+    }
+}
+
+/* ==================================
+   TASK ID
+================================== */
+
+function getTaskId(task) {
+    return task._id || task.id;
+}
+
+/* ==================================
+   ADD TASK
+================================== */
+
+document.getElementById("taskForm").addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const input = document.getElementById("taskInput");
+    const task = input.value.trim();
+
+    if (!task) {
+        return;
+    }
+
+    const button = document.getElementById("addTaskBtn");
+
+    try {
+        button.disabled = true;
+        button.textContent = "Adding...";
+
+        await apiRequest("/auth/me/to_do", "POST", {
+            task: task
+        });
+
+        input.value = "";
+
+        await loadTasks();
+
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "+ Add Task";
+    }
+});
+
+/* ==================================
+   DISPLAY TASKS
+================================== */
+
+function renderTasks() {
+
+    const taskList = document.getElementById("taskList");
+
+    taskList.innerHTML = "";
+
+    const total = tasks.length;
+
+    const completed = tasks.filter(task =>
+        task.is_completed === true
+    ).length;
+
+    const active = total - completed;
+
+    document.getElementById("totalCount").textContent = total;
+    document.getElementById("activeCount").textContent = active;
+    document.getElementById("completedCount").textContent = completed;
+
+    document.getElementById("taskFooter").textContent =
+        "You have " + active + " tasks remaining.";
+
+    let filteredTasks = tasks;
+
+    if (currentFilter === "active") {
+        filteredTasks = tasks.filter(task =>
+            task.is_completed !== true
+        );
+    }
+
+    if (currentFilter === "completed") {
+        filteredTasks = tasks.filter(task =>
+            task.is_completed === true
+        );
+    }
+
+    if (filteredTasks.length === 0) {
+
+        const empty = document.createElement("p");
+        empty.className = "empty-message";
+
+        empty.textContent = currentFilter === "completed"
+            ? "No completed tasks yet."
+            : currentFilter === "active"
+            ? "You have no pending tasks. Great job!"
+            : "No tasks yet. Add your first task!";
+
+        taskList.appendChild(empty);
+        return;
+    }
+
+    filteredTasks.forEach(task => {
+
+        const taskId = getTaskId(task);
+
+        const item = document.createElement("div");
+        item.className = "task-item";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "task-checkbox";
+        checkbox.checked = task.is_completed === true;
+
+        checkbox.addEventListener("change", () => {
+            toggleTask(taskId, checkbox.checked);
+        });
+
+        const text = document.createElement("span");
+        text.className = "task-text";
+
+        if (task.is_completed === true) {
+            text.classList.add("completed");
+        }
+
+        text.textContent = task.task;
+
+        const actions = document.createElement("div");
+        actions.className = "task-actions";
+
+        const editButton = document.createElement("button");
+        editButton.className = "action-btn";
+        editButton.textContent = "Edit";
+
+        editButton.addEventListener("click", () => {
+            editTask(taskId, task.task);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "action-btn delete-btn";
+        deleteButton.textContent = "Delete";
+
+        deleteButton.addEventListener("click", () => {
+            deleteTask(taskId);
+        });
+
+        actions.appendChild(editButton);
+        actions.appendChild(deleteButton);
+
+        item.appendChild(checkbox);
+        item.appendChild(text);
+        item.appendChild(actions);
+
+        taskList.appendChild(item);
+    });
+}
+
+/* ==================================
+   COMPLETE / UNCOMPLETE TASK
+================================== */
+
+async function toggleTask(id, is_completed) {
+
+    try {
+        await apiRequest(
+            "/auth/me/to_do/" + encodeURIComponent(id),
+            "PUT",
+            { is_completed }
+        );
+
+        await loadTasks();
+
+    } catch (error) {
+        alert(error.message);
+        await loadTasks();
+    }
+}
+
+/* ==================================
+   EDIT TASK
+================================== */
+
+async function editTask(id, oldTask) {
+
+    const updatedTask = prompt("Edit your task:", oldTask);
+
+    if (updatedTask === null) {
+        return;
+    }
+
+    if (!updatedTask.trim()) {
+        alert("Task cannot be empty.");
+        return;
+    }
+
+    try {
+        await apiRequest(
+            "/auth/me/update/" + encodeURIComponent(id),
+            "PUT",
+            { task: updatedTask.trim() }
+        );
+
+        await loadTasks();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+/* ==================================
+   DELETE TASK
+================================== */
+
+async function deleteTask(id) {
+
+    const confirmDelete = confirm(
+        "Are you sure you want to delete this task?"
+    );
+
+    if (!confirmDelete) {
+        return;
+    }
+
+    try {
+        await apiRequest(
+            "/auth/me/delete/" + encodeURIComponent(id),
+            "DELETE"
+        );
+
+        await loadTasks();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+/* ==================================
+   CLEAR COMPLETED TASKS
+================================== */
+
+document.getElementById("clearCompletedBtn").addEventListener("click", async function() {
+
+    const completedTasks = tasks.filter(task =>
+        task.is_completed === true
+    );
+
+    if (completedTasks.length === 0) {
+        alert("There are no completed tasks to clear.");
+        return;
+    }
+
+    if (!confirm("Delete all completed tasks?")) {
+        return;
+    }
+
+    try {
+        for (const task of completedTasks) {
+
+            const id = getTaskId(task);
+
+            await apiRequest(
+                "/auth/me/delete/" + encodeURIComponent(id),
+                "DELETE"
+            );
+        }
+
+        await loadTasks();
+
+    } catch (error) {
+        alert(error.message);
+        await loadTasks();
+    }
+});
+
+/* ==================================
+   TASK FILTERS
+================================== */
+
+document.querySelectorAll(".nav-btn[data-filter]").forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        document.querySelectorAll(".nav-btn[data-filter]").forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        this.classList.add("active");
+
+        currentFilter = this.dataset.filter;
+
+        renderTasks();
+    });
+});
+
+/* ==================================
+   DARK / LIGHT THEME
+================================== */
+
+const themeBtn = document.getElementById("themeBtn");
+
+function applyTheme() {
+
+    const isDark = localStorage.getItem("taskifyTheme") === "dark";
+
+    document.body.classList.toggle("dark", isDark);
+
+    themeBtn.textContent = isDark
+        ? "☀️ Light Mode"
+        : "🌙 Dark Mode";
+}
+
+themeBtn.addEventListener("click", function() {
+
+    const isDark = document.body.classList.toggle("dark");
+
+    localStorage.setItem(
+        "taskifyTheme",
+        isDark ? "dark" : "light"
+    );
+
+    applyTheme();
+});
+
+applyTheme();
+
+/* ==================================
+   LOGOUT
+================================== */
+
+document.getElementById("logoutBtn").addEventListener("click", async function() {
+
+    try {
+        await apiRequest("/logout", "POST");
+
+        currentUser = null;
+        tasks = [];
+        currentFilter = "all";
+
+        showLogin();
+
+    } catch (error) {
+        alert("Logout failed: " + error.message);
+    }
+});
+
+/* ==================================
+   CHECK EXISTING LOGIN SESSION
+================================== */
+
+async function checkLoginSession() {
+
+    try {
+        currentUser = await getCurrentUser();
+
+        if (currentUser) {
+            await openDashboard();
+        } else {
+            showLogin();
+        }
+
+    } catch (error) {
+        currentUser = null;
+        showLogin();
+    }
+}
+
+/* ==================================
+   START APPLICATION
+================================== */
+
+checkLoginSession();
+
+</script>
+
+</body>
+</html>
