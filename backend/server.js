@@ -14,7 +14,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(cors({
-  origin: true,
+  origin: 'http://localhost:5174/',
   credentials: true,
 }));
 app.use(cookieParser());

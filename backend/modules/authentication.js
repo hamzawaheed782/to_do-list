@@ -2,14 +2,9 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import { ObjectId } from 'mongodb';
-import { Resend } from 'resend';
+import nodemailer from "nodemailer";
 import { getdb } from '../database/db.js';
 
-const resendApiKey = process.env.RESEND_API_KEY;
-
-const resend = resendApiKey
-  ? new Resend(resendApiKey)
-  : null;
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -18,19 +13,35 @@ function generateOtp() {
 }
 
 async function sendOtpEmail(email, otp) {
-  if (!resend) {
-    throw new Error('Email verification is not configured');
+  try{
+  const user = process.env.EMAIL_USER;
+  const pass = process.env.EMAIL_PASS?.replace(/\s/g, "");
+  
+  if (!user || !pass || pass === "replace-with-google-app-password") {
+    throw new Error(
+      "Missing Gmail credentials. Set EMAIL_USER and EMAIL_PASS in nodemailer/.env"
+    );
   }
+  
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: { user, pass }
+  });
+  await transporter.verify();
 
-  const { error } = await resend.emails.send({
-    from: process.env.RESEND_FROM || 'Taskify <onboarding@resend.dev>',
-    to: [email],
-    subject: 'Verify your Taskify account',
-    html: `<div style="font-family:Arial,sans-serif"><h2>Verify your email</h2><p>Your verification code is:</p><h1 style="letter-spacing:6px">${otp}</h1><p>This code expires in 10 minutes.</p></div>`,
+  const info = await transporter.sendMail({
+    from: `"My Application" <${user}>`,
+    to: email,
+    subject: "Testing Nodemailer",
+    text: "Hello! This is testing email using Nodemailer.",
+    html: `
+    <h1>OTP</h1>
+    <p>${otp}</p>`
   });
 
-  if (error) {
-    throw new Error(error.message || 'Could not send verification email');
+  console.log("Email sent:", info.messageId);
+  }catch(err){
+    console.error(err);
   }
 }
 
@@ -122,6 +133,7 @@ export async function verify(req, res) {
     if (!pending) {
       return res.status(400).json({ message: 'No pending registration found' });
     }
+    //delet the index if expired
     if (pending.expiresAt <= new Date()) {
       await pendingCollection.deleteOne({ _id: pending._id });
       return res.status(400).json({ message: 'Verification code has expired' });
