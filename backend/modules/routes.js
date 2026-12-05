@@ -1,5 +1,16 @@
 import { Router } from "express";
-import { authenticate, login, logout, me, register, resendVerification, verify } from "./authentication.js";
+import {
+  authenticate,
+  forgotPassword,
+  login,
+  logout,
+  me,
+  register,
+  resendPasswordResetOtp,
+  resendVerification,
+  resetPassword,
+  verify,
+} from "./authentication.js";
 import { addTask, deleteTask, getTasks, updateTask } from "./to_do.js";
 
 const routes = Router();
@@ -12,6 +23,9 @@ routes.post("/verify", verify);
 //routes.post("/register/verify", verify);
 routes.post("/register/resend", resendVerification);
 routes.post("/login", login);
+routes.post("/forgot-password", forgotPassword);
+routes.post("/reset-password", resetPassword);
+routes.post("/password-reset/resend", resendPasswordResetOtp);
 routes.post("/logout", logout);
 routes.get("/auth/me", authenticate, me);
 
